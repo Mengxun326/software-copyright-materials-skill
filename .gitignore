@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+.playwright-cli/
+软件著作权申请资料/
+output/
+tmp/
+*.log

@@ -1,0 +1,4 @@
+interface:
+  display_name: "软著申请资料生成"
+  short_description: "从真实项目生成软著PDF提交材料、60页代码鉴别材料及合作开发协议"
+  default_prompt: "使用 $software-copyright-materials 分析当前项目并生成软著资料，确认草稿后输出PDF；代码前后各30页合并为一个60页文件，合作开发时附协议。"
