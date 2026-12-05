@@ -1,95 +1,170 @@
-# 软著申请材料 Skill · PDF 提交增强版
+# 软著申请材料 Skill
 
-从真实软件项目整理软著申请资料，先形成可核对的草稿和可编辑原稿，再交付 PDF 正式提交版。兼容支持本地 `SKILL.md` 的代码助手。
+**从真实项目出发，整理申请信息、源码和操作手册，交付可核对的 PDF 材料。**
 
-本仓库基于 [Fokkyp/SoftwareCopyright-Skill](https://github.com/Fokkyp/SoftwareCopyright-Skill) 改进，保留上游署名，采用 **AGPL-3.0** 许可证。[原始项目与改进说明](NOTICE.md)
+[![Skill checks](https://github.com/Mengxun326/software-copyright-materials-skill/actions/workflows/tests.yml/badge.svg)](https://github.com/Mengxun326/software-copyright-materials-skill/actions/workflows/tests.yml)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](#环境准备)
 
-## 这版改进了什么
+这是一个面向中文软件著作权申请材料整理的 Agent Skill，适用于支持本地 `SKILL.md` 的代码助手。它引导助手理解真实业务、选取源码、填写申请字段、撰写手册，并在用户确认后生成可编辑原稿及 PDF 正式提交版。
 
-- **正式提交材料为 PDF**，Word、Markdown 和申请表 TXT 作为可编辑原稿或填报辅助保留。
-- **代码鉴别材料只交付一个 PDF，共60页：前30页＋后30页。** 按先前段、后后段排列，页码连续1至60，不加入封面、目录或分隔空白页。
-- 整个程序不足60页时，提交全部实际页数，不补写、重复或插入空白页凑数。
-- 增加 PDF 合并脚本：检查两段是否各30页、合并页数和顺序，以及合并前后逐页提取文字是否一致；预先拒绝覆盖输入文件。
-- 多位著作权人或明确合作开发时，同步准备合作开发协议，并提供**已脱敏的 Word 模板和 Markdown 骨架**，按实际人数调整。
-- 模板不保留任何真实姓名、证件号码、签名图片或项目数据，签署日期与开发完成日期分别处理。
-- 保留上游的业务分析、真实源码选材、字段与草稿确认、操作手册、自动截图、内容指纹及 OfficeCLI 原稿校验流程。
+> **交付约定：正式提交使用 PDF。代码鉴别材料按前后各30页选材时，合并为一个文件，共60页，页码连续1至60。整个程序不足60页时提交全部实际页数。**
 
-这些是本仓库的材料交付流程与质量要求，实际登记字段、资料清单和网站限制以申请时的官方要求及用户确认的信息为准。脚本不会替用户完成官网登记或作出权属认定。
+本仓库基于 [Fokkyp/SoftwareCopyright-Skill](https://github.com/Fokkyp/SoftwareCopyright-Skill) 改进，重点补充 PDF 提交流程、代码合并校验和合作开发协议模板。来源及修改记录见 [NOTICE.md](NOTICE.md)。
 
-## 安装
+**导航：** [交付成果](#交付成果) · [快速开始](#快速开始) · [环境准备](#环境准备) · [工作流程](#工作流程) · [进阶用法](#进阶用法) · [常见问题](#常见问题)
+
+## 交付成果
+
+| 材料 | 用途与格式 |
+| --- | --- |
+| 代码鉴别材料 | 单个 PDF；通常由前30页和后30页组成，共60页；程序不足60页时为全部实际页数 |
+| 操作手册 | PDF；按实际页面和流程撰写，可插入真实操作截图 |
+| 合作开发协议 | 适用时生成 PDF；提供脱敏的 Word 模板与 Markdown 骨架，按实际合作人数调整 |
+| 申请表信息 | TXT 填报辅助，集中整理软件名称、版本、开发环境和功能说明等字段 |
+| 可编辑原稿 | 保留 Markdown 与 Word，方便核对和后续修改 |
+
+正式提交包只放本次需要的 PDF。两段代码的中间文件、Word 原稿、申请表 TXT 和本地核对清单不混入提交包。
+
+### 相比上游的主要改进
+
+- **PDF 作为最终交付格式**：明确区分可编辑原稿、填报辅助和正式提交文件。
+- **代码材料合并交付**：检查两段是否各30页，按前段、后段顺序合并为一个60页 PDF，并核对逐页提取文字是否一致。
+- **合作开发协议纳入流程**：多位著作权人或明确合作开发时，同步准备协议，核对当事人与签字区。
+- **通用协议模板**：移除真实姓名、证件号码、签名图片和项目资料，使用可替换占位符。
+- **补充自动化检查**：覆盖 PDF 页数、合并顺序、异常输入、输入文件覆盖保护和模板脱敏。
+
+## 快速开始
+
+### 1. 获取技能
 
 ```bash
 git clone https://github.com/Mengxun326/software-copyright-materials-skill.git
-```
-
-将仓库中的 **`software-copyright-materials/` 子目录**复制到你的代码助手要求的用户或项目级技能目录。不要把仓库根目录当作单个技能安装。按所用工具的要求刷新技能列表或重新打开会话。
-
-安装后的主入口是 [SKILL.md](software-copyright-materials/SKILL.md)。
-
-## 使用
-
-在代码助手中打开真实项目，然后说明：
-
-> 使用软著申请资料技能，为当前项目生成申请材料。正式提交版使用 PDF；代码鉴别材料为一个60页 PDF，包含前30页和后30页。著作权人超过一位时，同时准备合作开发协议。
-
-根据引导确认软件名称、版本、实际业务、著作权人、开发环境、源码选取和草稿。没有确认的证件信息、合作期限、个人分工和权利比例不会自动编造；签字或盖章由合作人实际完成。
-
-## 输出结构
-
-```text
-软件著作权申请资料/
-├── 草稿/                         # 业务说明、申请字段、源码与手册、协议草稿
-├── 截图/                         # 真实截图和清单
-└── 正式资料/
-    ├── ...docx                   # 可编辑原稿
-    ├── 申请表信息.txt             # 官网填报辅助，不是官网出具的申请表
-    └── PDF提交版/
-        ├── 软件全称_代码鉴别材料.pdf  # 单个文件，前后各30页，共60页
-        ├── 软件全称_操作手册.pdf
-        ├── 软件全称_合作开发协议.pdf  # 适用时生成
-        └── PDF生成清单.json        # 本地核对记录，不放入提交包
-```
-
-正式提交压缩包只包含本次需要的 PDF，不把两段代码中间文件和 Word/TXT 原稿混入提交包。源码不足60页时，代码 PDF 为完整程序的全部实际页数。
-
-## 环境与依赖
-
-| 用途 | 要求 |
-| --- | --- |
-| 项目分析与资料整理 | Python 3.10+ |
-| Word 原稿生成与检查 | 全局可用的 [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) |
-| PDF 导出 | 可用的 Word/WPS、OfficeCLI PDF 导出器，或 LibreOffice |
-| PDF 合并与页数检查 | `pypdf` |
-| 自动截图（可选） | Node.js 18+、`@playwright/cli@0.1.20` 和 Chrome |
-| PDF 目视复核（可选工具） | Poppler 或 PyMuPDF |
-
-```bash
+cd software-copyright-materials-skill
 python -m pip install -r requirements.txt
 ```
 
-OfficeCLI 并非每种环境都具备 PDF 导出器。遇到“无导出插件”必须另用确实可用的导出方式，不能把 Word 生成成功视为 PDF 已完成。导出引擎改变时要重新核对分页和每页行数，必要时在导出副本上校准行距，保持源码文本不变。
+将 **`software-copyright-materials/` 子目录**复制到所用代码助手的用户或项目级技能目录，再按该工具要求刷新技能列表或重新打开会话。技能入口为 [SKILL.md](software-copyright-materials/SKILL.md)。
 
-## 单独合并已导出的代码 PDF
+Python 依赖安装完成后，还需要准备 Word 原稿生成和 PDF 导出工具，见[环境准备](#环境准备)。
 
-下面命令假定 `front.pdf` 与 `back.pdf` 已分别核验为30页；它负责合并，不负责 DOCX 到 PDF 的转换：
+### 2. 打开你的真实项目
+
+向代码助手说明项目位置及材料要求，例如：
+
+```text
+使用软著申请资料技能，为当前项目生成软件著作权申请材料。
+软件全称：填写你的软件名称。
+版本号：填写实际版本。
+正式提交材料使用 PDF。
+代码鉴别材料按前后各30页合并为一个60页 PDF；不足60页则提交全部。
+如为合作开发，请同时准备合作开发协议。
+```
+
+### 3. 核对草稿并生成材料
+
+按引导确认软件用途、著作权人、日期、实际开发环境和源码选取，审阅申请字段、操作手册及适用的合作协议，再生成原稿和 PDF。最终检查页数、页码、截图、字体及签字区域。
+
+## 环境准备
+
+| 环节 | 所需工具 |
+| --- | --- |
+| 项目分析与草稿整理 | Python 3.10+ |
+| Word 原稿生成与校验 | 全局可用的 [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) |
+| PDF 导出 | 可用的 Word/WPS、OfficeCLI PDF 导出器或 LibreOffice |
+| PDF 合并与页数检查 | `pypdf`，由根目录 `requirements.txt` 安装 |
+| 自动截图，可选 | Node.js 18+、`@playwright/cli@0.1.20`、Chrome |
+| PDF 渲染复核 | Poppler、PyMuPDF 或其他可用的 PDF 查看工具 |
+
+OfficeCLI 不保证在每个环境都有 PDF 导出器。若提示缺少导出插件，需改用可用的 PDF 导出工具；Word 生成成功不等于 PDF 已完成。切换导出引擎后，应重新核对分页与每页行数。
+
+选择自动截图后，技能会检查指定版本的 Playwright CLI；需要安装或切换版本时先取得用户确认。也可自行提供截图，或明确暂时跳过并保留截图位置。
+
+## 工作流程
+
+1. **理解项目**：读取项目代码与文档，整理实际业务、目标用户和功能边界。
+2. **确认申请信息**：核对软件名称、版本、著作权人、日期、环境和权利口径。
+3. **准备材料草稿**：选取真实源码，撰写操作手册；合作开发时准备协议。
+4. **采集操作截图**：使用真实运行页面截图，或整理用户提供的图片。
+5. **审阅与生成原稿**：用户确认草稿后生成 Word/TXT，检查结构与内容一致性。
+6. **导出 PDF**：合并代码材料，检查实际页数、页码、文字、截图及版式，再整理提交包。
+
+代码材料仅从真实项目中提取，不通过补写、重复代码或空白页凑数。未确认的证件信息、合作期限、个人分工、权利比例和签署日期不会自动填写。
+
+### 输出目录
+
+```text
+软件著作权申请资料/
+├── 草稿/                              # 业务、申请字段、源码、手册及协议草稿
+├── 截图/                              # 真实截图与图片清单
+└── 正式资料/
+    ├── 软件全称_操作手册.docx           # 可编辑原稿
+    ├── 申请表信息.txt                   # 官网填报辅助
+    └── PDF提交版/
+        ├── 软件全称_代码鉴别材料.pdf     # 一个文件；前后各30页模式共60页
+        ├── 软件全称_操作手册.pdf
+        ├── 软件全称_合作开发协议.pdf     # 适用时生成
+        └── PDF生成清单.json             # 本地核对记录，不放入提交包
+```
+
+## 进阶用法
+
+### 合并已经导出的代码 PDF
+
+合并脚本接收现成的 PDF，**不负责将 DOCX 转换为 PDF**。使用前，先确认 `front.pdf` 与 `back.pdf` 分别为30页。
+
+在仓库根目录执行：
 
 ```bash
 python software-copyright-materials/scripts/finalize_submission_pdfs.py --software-name "示例软件" --out-dir "output/PDF提交版" --front "front.pdf" --back "back.pdf" --manual "manual.pdf" --agreement "agreement.pdf"
 ```
 
-非合作开发时省略 `--agreement`。不足60页的完整程序使用 `--all-code "all-code.pdf"` 替代 `--front/--back`。
+- 非合作开发时，省略 `--agreement`。
+- 整个程序不足60页时，使用 `--all-code "all-code.pdf"` 替代 `--front/--back`。
+- 脚本拒绝缺失、加密、页数不符或会覆盖输入的文件。
+- 合并完成后仍需查看最终 PDF，重点检查第1、30、31、60页及两段衔接处。
 
-脚本会拒绝页数不符、缺失或加密的文件。文字对照不能证明字体、图片和分页外观正确，最终 PDF 仍需渲染检查，重点核对第1、30、31、60页及协议签字区域。
+详细说明：[PDF 提交规则](software-copyright-materials/references/pdf_submission.md)。
 
-## 开发验证
+### 使用合作开发协议模板
+
+本仓库提供 [Word 模板](software-copyright-materials/assets/cooperative-development-agreement.docx) 和同源 [Markdown 骨架](software-copyright-materials/assets/cooperative-development-agreement.md)。先复制副本，再替换软件全称、版本、合作人、证件信息、合作期限和开发完成日期。
+
+模板以四方版式为基础，使用时按实际人数增删。当事人与签字区应一一对应，实际签署日期与开发完成日期分别填写；签名和盖章由合作人完成。
+
+详细说明：[合作开发协议规则](software-copyright-materials/references/cooperative_development_agreement.md)。
+
+## 常见问题
+
+**源码不足60页，也必须做成60页吗？**
+
+不需要。提交完整程序的全部实际页数，不插入空白页，不重复或编造代码。
+
+**为什么还有 Word 和 TXT？**
+
+Word 用于编辑与核对，TXT 用于对照填写申请信息。它们是辅助原稿，最终提交版仍使用 PDF。
+
+**运行合并脚本后，是否就完成全部申请材料？**
+
+没有。脚本只处理已有 PDF 的合并和部分检查，项目分析、字段确认、手册、适用协议及 PDF 目视复核仍需完成。
+
+**能自动提交软著申请吗？**
+
+本技能负责材料整理，不代替官网登记、身份核验或权属确认。申请字段、资料清单及文件限制以申请时的官方要求和用户确认信息为准。
+
+## 开发与验证
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -s software-copyright-materials/tests -v
 ```
 
-测试覆盖源码发现、代码行处理、手册生成、确认内容指纹、截图、OfficeCLI 命令组织、PDF 合并顺序及异常输入、协议模板脱敏。测试使用合成资料与临时目录，不包含真实申请人的数据。
+测试覆盖源码发现、代码排版、操作手册、确认内容指纹、截图、OfficeCLI 命令组织、PDF 合并与异常输入，以及协议模板脱敏。测试使用合成资料和临时目录；Windows 与 Linux 检查结果可在 [GitHub Actions](https://github.com/Mengxun326/software-copyright-materials-skill/actions/workflows/tests.yml) 查看。
 
-## 版本与来源
+## 来源与许可
 
-**2.8.0（2026-12-05）**：新增并整理 PDF 正式提交规则、单文件60页代码材料、合作开发协议及脱敏模板、PDF 合并工具与相应测试。上游安装版本为2.7。仓库只发布通用技能和测试，不包含开发项目、已填写协议、签名、身份证明或真实提交材料。
+当前版本：**2.8.0**。
+
+原作者为 [Fokkyp](https://github.com/Fokkyp)，本仓库在上游2.7版技能基础上整理和改进 PDF 交付、代码合并及合作开发协议流程，由 [Mengxun326](https://github.com/Mengxun326) 维护。
+
+本仓库采用 [GNU AGPL v3.0](LICENSE)，保留上游署名及许可证，来源与修改说明见 [NOTICE.md](NOTICE.md)。公开内容仅包含通用技能、脚本、测试和脱敏模板。
